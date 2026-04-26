@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>🎞️ PhotoStrip Majestic — Frame Zootopia ✨</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Fredoka+One&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(145deg, #1b1b2f 0%, #2a2a42 100%);
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+    }
+
+    /* container utama */
+    .photobox-container {
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    /* header */
+    .hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .hero h1 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2.7rem;
+      background: linear-gradient(135deg, #FFE6B0, #FFB347);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      letter-spacing: 1px;
+    }
+    .hero p {
+      color: #cdcdff;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    /* theme tabs */
+    .theme-tab-bar {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+    .theme-btn {
+      background: rgba(255,255,245,0.12);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255,215,0,0.4);
+      padding: 10px 30px;
+      border-radius: 60px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      font-family: 'Fredoka One', cursive;
+      color: #f8f8ff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+    }
+    .theme-btn.active {
+      background: #FFB347;
+      border-color: #FFD966;
+      color: #2d1f00;
+      transform: scale(1.02);
+      box-shadow: 0 8px 20px rgba(255,180,60,0.6);
+    }
+    .theme-btn:hover {
+      transform: translateY(-3px);
+      background: rgba(255,200,100,0.5);
+    }
+
+    /* 3 kolom layout */
+    .grid-3col {
+      display: grid;
+      grid-template-columns: 1fr 280px 320px;
+      gap: 24px;
+    }
+
+    @media (max-width: 950px) {
+      .grid-3col {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+    }
+
+    /* card style */
+    .glass-card {
+      background: rgba(30,30,50,0.65);
+      backdrop-filter: blur(12px);
+      border-radius: 44px;
+      border: 1px solid rgba(255,240,150,0.3);
+      padding: 20px 18px;
+      transition: all 0.2s;
+      box-shadow: 0 20px 35px -12px rgba(0,0,0,0.4);
+    }
+
+    .camera-area {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .viewport {
+      position: relative;
+      background: #000000aa;
+      border-radius: 32px;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      border: 3px solid #FFD966;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: block;
+    }
+    .frame-canvas-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .countdown-number {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka One', monospace;
+      font-size: 90px;
+      color: white;
+      text-shadow: 0 0 20px #FFB347, 0 0 10px black;
+      background: rgba(0,0,0,0.4);
+      backdrop-filter: blur(4px);
+      border-radius: 28px;
+      opacity: 0;
+      transition: 0.1s linear;
+      z-index: 30;
+      pointer-events: none;
+    }
+    .countdown-number.active {
+      opacity: 1;
+    }
+    .flash-effect {
+      position: absolute;
+      inset: 0;
+      background: white;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 40;
+      transition: 0.07s;
+    }
+    .shot-dots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .dot {
+      width: 13px;
+      height: 13px;
+      background: rgba(255,255,200,0.4);
+      border-radius: 50%;
+      transition: 0.2s;
+      border: 1px solid #FFD966;
+    }
+    .dot.filled {
+      background: #FFD966;
+      box-shadow: 0 0 8px #FFB347;
+      transform: scale(1.1);
+    }
+    .btn-cam-control {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    button {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 60px;
+      cursor: pointer;
+      transition: 0.15s linear;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-primary {
+      background: #FFB347;
+      color: #2c1c00;
+      box-shadow: 0 5px 0 #b4621a;
+      transform: translateY(-2px);
+      font-weight: 900;
+    }
+    .btn-primary:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+    .btn-secondary {
+      background: #3c3c5e;
+      color: #FFE0A3;
+      border: 1px solid #FFC857;
+    }
+    .status-text {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #FFE6B0;
+      font-weight: 600;
+    }
+
+    /* frame picker */
+    .frame-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .frame-option {
+      background: rgba(0,0,0,0.4);
+      border-radius: 32px;
+      padding: 12px;
+      border: 3px solid transparent;
+      transition: all 0.2s;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .frame-option.active {
+      border-color: #FFC857;
+      background: rgba(255,200,70,0.2);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+    }
+    .frame-mini {
+      width: 80px;
+      height: 80px;
+      background: #ecd9b4;
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      background-size: cover;
+    }
+    .zoo-mini { background: linear-gradient(145deg, #FF9A5A, #FFD966); }
+    .masha-mini { background: linear-gradient(135deg, #7FB77E, #FDD67A); }
+    .io-mini { background: linear-gradient(125deg, #9966CC, #FF8C8C); }
+    .frame-desc {
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #FFF6E0;
+    }
+    .frame-desc small {
+      font-weight: normal;
+      font-size: 0.75rem;
+      opacity: 0.8;
+    }
+
+    /* strip hasil */
+    .strip-preview-area {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .photo-slot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .photo-slot-item {
+      background: #1e1e2e;
+      border-radius: 28px;
+      aspect-ratio: 4/3;
+      position: relative;
+      overflow: hidden;
+      border: 3px solid #FFCF7A;
+    }
+    .photo-slot-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scaleX(-1);
+    }
+    .slot-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      font-size: 2rem;
+      color: #FFCF7A;
+      background: #24243c;
+    }
+    .btn-download {
+      background: #2e7d64;
+      color: white;
+      width: 100%;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.1rem;
+    }
+    .btn-retake {
+      background: #5a3e2b;
+      color: #FFE0A3;
+      width: 100%;
+    }
+    .hidden {
+      display: none;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 30px;
+      color: #bbaa88;
+    }
+  </style>
+</head>
+<body>
+<div class="photobox-container">
+  <div class="hero">
+    <h1>📸 PHOTOBOX CINTA ✨</h1>
+    <p>🎭 Pilih tema, frame artistik, dan hasilkan strip foto ajaib!</p>
+  </div>
+
+  <div class="theme-tab-bar">
+    <button class="theme-btn active" id="btnThemeZoo"><span>🦊🐘</span> ZOOTOPIA</button>
+    <button class="theme-btn" id="btnThemeMasha"><span>🐻🍓</span> MASHA & BEAR</button>
+    <button class="theme-btn" id="btnThemeIO"><span>😂😢</span> INSIDE OUT 2</button>
+  </div>
+
+  <div class="grid-3col">
+    <!-- KAMERA section -->
+    <div class="glass-card camera-area">
+      <div class="viewport" id="cameraViewport">
+        <video id="videoFeed" autoplay playsinline muted></video>
+        <canvas id="frameDrawCanvas" class="frame-canvas-overlay"></canvas>
+        <div id="countdownDisplay" class="countdown-number"></div>
+        <div id="flashLayer" class="flash-effect"></div>
+      </div>
+      <div class="shot-dots">
+        <div class="dot" id="dot0"></div><div class="dot" id="dot1"></div><div class="dot" id="dot2"></div>
+      </div>
+      <div class="btn-cam-control">
+        <button id="toggleCamBtn" class="btn-secondary">📷 BUKA KAMERA</button>
+        <button id="shootBtn" class="btn-primary" disabled>🎬 AMBIL FOTO</button>
+      </div>
+      <div id="camStatusMsg" class="status-text">✨ Klik Buka Kamera, pilih frame favoritmu</div>
+    </div>
+
+    <!-- PILIH FRAME -->
+    <div class="glass-card">
+      <h3 style="color:#FFE0A3; text-align:center; margin-bottom:16px;">🎨 Pilih Bingkai Karakter</h3>
+      <div class="frame-grid" id="frameSelector">
+        <div class="frame-option" data-frame="zoo">
+          <div class="frame-mini zoo-mini"></div>
+          <div class="frame-desc">🐾 ZOOTOPIA <br><small>Nick, Judy & kota binatang</small></div>
+        </div>
+        <div class="frame-option" data-frame="masha">
+          <div class="frame-mini masha-mini"></div>
+          <div class="frame-desc">🐻 MASHA & BEAR <br><small>Rumah hutan & berry</small></div>
+        </div>
+        <div class="frame-option" data-frame="io">
+          <div class="frame-mini io-mini"></div>
+          <div class="frame-desc">🧠 INSIDE OUT 2 <br><small>Emosi & markas memori</small></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STRIP FOTO RESULT -->
+    <div class="glass-card strip-preview-area">
+      <h3 style="color:#FFE0A3; text-align:center;">🎞️ STRIP FOTO LUCU</h3>
+      <div class="photo-slot-list" id="slotContainer">
+        <div class="photo-slot-item" id="slot0"><div class="slot-placeholder">📸 1</div></div>
+        <div class="photo-slot-item" id="slot1"><div class="slot-placeholder">📸 2</div></div>
+        <div class="photo-slot-item" id="slot2"><div class="slot-placeholder">📸 3</div></div>
+      </div>
+      <canvas id="stripOutputCanvas" style="display:none;"></canvas>
+      <button id="downloadStripBtn" class="btn-download hidden">💾 DOWNLOAD STRIP</button>
+      <button id="retakeStripBtn" class="btn-retake hidden">🔄 Ambil Ulang Semua</button>
+    </div>
+  </div>
+  <div class="footer-note">🎉 foto akan otomatis dibingkai dengan tema pilihan — border & karakter lucu mengelilingi foto!</div>
+</div>
+
+<script>
+  // --------------------------------------------------------------
+  // GLOBAL STATE
+  let currentThemeName = "zoo";      // zoo , masha , io
+  let currentStream = null;
+  let cameraActive = false;
+  let capturedImages = [null, null, null];  // dataURL for slot 0,1,2
+  let isShootingProgress = false;
+  let currentFrameType = "zoo";      // sync dengan theme, tapi bisa dipilih manual dari frameSelector
+
+  // DOM elements
+  const videoElem = document.getElementById('videoFeed');
+  const frameCanvas = document.getElementById('frameDrawCanvas');
+  const ctxFrame = frameCanvas.getContext('2d');
+  const toggleCamBtn = document.getElementById('toggleCamBtn');
+  const shootBtn = document.getElementById('shootBtn');
+  const camStatus = document.getElementById('camStatusMsg');
+  const countdownDiv = document.getElementById('countdownDisplay');
+  const flashLayer = document.getElementById('flashLayer');
+  const dots = [document.getElementById('dot0'), document.getElementById('dot1'), document.getElementById('dot2')];
+  const slotDivs = [document.getElementById('slot0'), document.getElementById('slot1'), document.getElementById('slot2')];
+  const downloadBtn = document.getElementById('downloadStripBtn');
+  const retakeBtn = document.getElementById('retakeStripBtn');
+  const stripCanvas = document.getElementById('stripOutputCanvas');
+
+  // Theme & Frame definitions dengan karakter penuh di sekeliling foto (4 sisi)
+  const FRAME_STYLES = {
+    zoo: {
+      name: "Zootopia",
+      primaryColor: "#F58220",
+      secondaryColor: "#FFD966",
+      bgGradient: "linear-gradient(145deg, #FFF2D7, #FFE0B5)",
+      // karakter pojok & samping (mengelilingi)
+      topLeft: "🦊", topRight: "🐰", bottomLeft: "🦝", bottomRight: "🐘",
+      leftMid: "🐾", rightMid: "🌿", topMid: "🏙️", bottomMid: "🚔",
+      borderStyle: "double", borderWidth: 8,
+      labelText: "ZOOTOPIA • DISTRICT 1"
+    },
+    masha: {
+      name: "Masha and Bear",
+      primaryColor: "#86B87B",
+      secondaryColor: "#F7C873",
+      bgGradient: "linear-gradient(120deg, #FEF7CF, #FFE2A4)",
+      topLeft: "🐻", topRight: "🐼", bottomLeft: "🍯", bottomRight: "🌸",
+      leftMid: "🍓", rightMid: "🌻", topMid: "🏠", bottomMid: "🐾",
+      borderStyle: "solid", borderWidth: 7,
+      labelText: "MASHA & THE BEAR • FOREST FUN"
+    },
+    io: {
+      name: "Inside Out 2",
+      primaryColor: "#9B5DE5",
+      secondaryColor: "#F15BB5",
+      bgGradient: "linear-gradient(135deg, #FDE1F0, #FFF0CF)",
+      topLeft: "😂", topRight: "😢", bottomLeft: "😡", bottomRight: "😱",
+      leftMid: "🧠", rightMid: "💡", topMid: "🌈", bottomMid: "🎢",
+      borderStyle: "groove", borderWidth: 8,
+      labelText: "INSIDE OUT 2 • HEADQUARTERS"
+    }
+  };
+
+  // update theme UI & otomatis mengganti currentFrameType
+  function setTheme(theme) {
+    currentThemeName = theme;
+    currentFrameType = theme;
+    // update active tab button style
+    document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
+    if (theme === 'zoo') document.getElementById('btnThemeZoo').classList.add('active');
+    if (theme === 'masha') document.getElementById('btnThemeMasha').classList.add('active');
+    if (theme === 'io') document.getElementById('btnThemeIO').classList.add('active');
+    
+    // update active frame di selector
+    document.querySelectorAll('.frame-option').forEach(opt => {
+      const f = opt.getAttribute('data-frame');
+      if (f === theme) opt.classList.add('active');
+      else opt.classList.remove('active');
+    });
+    
+    // langsung render frame overlay di live camera (jika kamera hidup)
+    if (cameraActive && videoElem.videoWidth > 0) {
+      drawCameraFrameOverlay();
+    }
+    // Jika ada foto hasil, refresh strip preview dengan frame terbaru
+    if (capturedImages.some(img => img !== null)) {
+      renderCompleteStrip();
+    }
+  }
+
+  // Fungsi menggambar frame yg MENGELILINGI foto dengan karakter lucu (tanpa menutupi foto utama)
+  function drawCameraFrameOverlay() {
+    if (!cameraActive) return;
+    const w = frameCanvas.width;
+    const h = frameCanvas.height;
+    if (w === 0 || h === 0) return;
+    const style = FRAME_STYLES[currentFrameType];
+    ctxFrame.clearRect(0, 0, w, h);
+    
+    // 1) Border tebal dengan motif
+    ctxFrame.save();
+    ctxFrame.strokeStyle = style.primaryColor;
+    ctxFrame.lineWidth = style.borderWidth;
+    if (style.borderStyle === 'double') ctxFrame.setLineDash([12, 6]);
+    else ctxFrame.setLineDash([]);
+    ctxFrame.strokeRect(style.borderWidth/2, style.borderWidth/2, w - style.borderWidth, h - style.borderWidth);
+    
+    // 2) Background internal transparent (biar foto kelihatan) tapi kita tidak menggambar solid, hanya elemen hias
+    // deco dots di sudut
+    ctxFrame.font = `bold ${Math.floor(h * 0.09)}px "Segoe UI Emoji"`;
+    ctxFrame.fillStyle = style.primaryColor;
+    // pojok
+    ctxFrame.fillText(style.topLeft, 12, h * 0.12);
+    ctxFrame.fillText(style.topRight, w - h * 0.09 - 8, h * 0.12);
+    ctxFrame.fillText(style.bottomLeft, 12, h - 12);
+    ctxFrame.fillText(style.bottomRight, w - h * 0.09 - 8, h - 12);
+    
+    // sisi kiri kanan (karakter tambahan)
+    ctxFrame.font = `${Math.floor(h * 0.07)}px "Segoe UI Emoji"`;
+    ctxFrame.fillText(style.leftMid, 6, h/2);
+    ctxFrame.fillText(style.rightMid, w - h * 0.08, h/2);
+    ctxFrame.fillText(style.topMid, w/2 - 12, 26);
+    ctxFrame.fillText(style.bottomMid, w/2 - 12, h - 18);
+    
+    // ornamen garis kecil
+    ctxFrame.beginPath();
+    ctxFrame.strokeStyle = style.secondaryColor;
+    ctxFrame.lineWidth = 3;
+    ctxFrame.setLineDash([4, 6]);
+    ctxFrame.moveTo(w*0.2, h-20);
+    ctxFrame.lineTo(w*0.8, h-20);
+    ctxFrame.stroke();
+    ctxFrame.moveTo(w*0.2, 18);
+    ctxFrame.lineTo(w*0.8, 18);
+    ctxFrame.stroke();
+    
+    // label teks bawah
+    ctxFrame.font = `bold ${Math.floor(h * 0.045)}px "Fredoka One", cursive`;
+    ctxFrame.fillStyle = style.primaryColor;
+    ctxFrame.shadowBlur = 0;
+    ctxFrame.fillText(style.labelText, w/2 - 80, h - 8);
+    ctxFrame.restore();
+  }
+
+  // Sync canvas overlay size dengan video
+  function syncCanvasSize() {
+    if (!videoElem.videoWidth) return;
+    const rect = document.getElementById('cameraViewport').getBoundingClientRect();
+    frameCanvas.width = videoElem.videoWidth;
+    frameCanvas.height = videoElem.videoHeight;
+    frameCanvas.style.width = '100%';
+    frameCanvas.style.height = '100%';
+    if (cameraActive) drawCameraFrameOverlay();
+  }
+
+  // Capture foto plus frame TERAPAN LANGSUNG
+  async function capturePhotoWithFrame(slotIndex) {
+    if (!cameraActive) return false;
+    const video = videoElem;
+    const w = video.videoWidth;
+    const h = video.videoHeight;
+    if (w === 0) return false;
+    
+    // Flash + efek
+    flashLayer.style.opacity = '1';
+    setTimeout(() => flashLayer.style.opacity = '0', 100);
+    
+    // buat canvas sementara untuk foto dengan frame permanen
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = w;
+    tempCanvas.height = h;
+    const ctx = tempCanvas.getContext('2d');
+    // mirroring (karena kamera depan mirror)
+    ctx.save();
+    ctx.translate(w, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, 0, 0, w, h);
+    ctx.restore();
+    
+    // gambar FRAME LENGKAP di sekeliling foto (MENGELILINGI tidak menutupi tengah)
+    const style = FRAME_STYLES[currentFrameType];
+    ctx.strokeStyle = style.primaryColor;
+    ctx.lineWidth = style.borderWidth;
+    if (style.borderStyle === 'double') ctx.setLineDash([12, 8]);
+    else ctx.setLineDash([]);
+    ctx.strokeRect(style.borderWidth/2, style.borderWidth/2, w - style.borderWidth, h - style.borderWidth);
+    
+    ctx.font = `bold ${Math.floor(h * 0.1)}px "Segoe UI Emoji"`;
+    ctx.fillStyle = style.primaryColor;
+    ctx.fillText(style.topLeft, 12, h * 0.12);
+    ctx.fillText(style.topRight, w - h * 0.09 - 8, h * 0.12);
+    ctx.fillText(style.bottomLeft, 12, h - 12);
+    ctx.fillText(style.bottomRight, w - h * 0.09 - 8, h - 12);
+    
+    ctx.font = `${Math.floor(h * 0.07)}px "Segoe UI Emoji"`;
+    ctx.fillText(style.leftMid, 6, h/2);
+    ctx.fillText(style.rightMid, w - h * 0.08, h/2);
+    ctx.fillText(style.topMid, w/2 - 16, 26);
+    ctx.fillText(style.bottomMid, w/2 - 16, h - 18);
+    
+    ctx.font = `bold ${Math.floor(h * 0.045)}px "Fredoka One", cursive`;
+    ctx.fillStyle = style.primaryColor;
+    ctx.fillText(style.labelText, w/2 - 90, h - 10);
+    
+    // garis hias
+    ctx.beginPath();
+    ctx.strokeStyle = style.secondaryColor;
+    ctx.lineWidth = 3;
+    ctx.setLineDash([4, 6]);
+    ctx.moveTo(w*0.2, h-24);
+    ctx.lineTo(w*0.8, h-24);
+    ctx.stroke();
+    ctx.moveTo(w*0.2, 22);
+    ctx.lineTo(w*0.8, 22);
+    ctx.stroke();
+    
+    const finalDataURL = tempCanvas.toDataURL('image/jpeg', 0.92);
+    capturedImages[slotIndex] = finalDataURL;
+    
+    // update slot UI
+    const slotDiv = slotDivs[slotIndex];
+    slotDiv.innerHTML = '';
+    const imgElem = document.createElement('img');
+    imgElem.src = finalDataURL;
+    imgElem.style.width = '100%';
+    imgElem.style.height = '100%';
+    imgElem.style.objectFit = 'cover';
+    imgElem.style.transform = 'scaleX(-1)';
+    slotDiv.appendChild(imgElem);
+    slotDiv.classList.add('filled');
+    
+    dots[slotIndex].classList.add('filled');
+    return true;
+  }
+
+  async function startShootSession() {
+    if (!cameraActive || isShootingProgress) return;
+    isShootingProgress = true;
+    shootBtn.disabled = true;
+    toggleCamBtn.disabled = true;
+    // reset captured array & reset slot visual
+    capturedImages = [null, null, null];
+    for (let i=0;i<3;i++) {
+      slotDivs[i].innerHTML = `<div class="slot-placeholder">📸 ${i+1}</div>`;
+      dots[i].classList.remove('filled');
+    }
+    downloadBtn.classList.add('hidden');
+    retakeBtn.classList.add('hidden');
+    
+    for (let i=0;i<3;i++) {
+      camStatus.innerText = `📸 Foto ke-${i+1} dari 3 — bersiaplah...`;
+      await countdownStep(3);
+      const success = await capturePhotoWithFrame(i);
+      if (!success) break;
+      await delay(500);
+    }
+    camStatus.innerText = `✨ Selesai! 3 foto dengan tema ${FRAME_STYLES[currentFrameType].name} siap!`;
+    isShootingProgress = false;
+    shootBtn.disabled = false;
+    toggleCamBtn.disabled = false;
+    renderCompleteStrip();   // generate long strip
+    downloadBtn.classList.remove('hidden');
+    retakeBtn.classList.remove('hidden');
+  }
+  
+  async function countdownStep(seconds) {
+    for (let i=seconds; i>0; i--) {
+      countdownDiv.innerText = i;
+      countdownDiv.classList.add('active');
+      await delay(800);
+    }
+    countdownDiv.classList.remove('active');
+    countdownDiv.innerText = '';
+  }
+  
+  function delay(ms) { return new Promise(r=>setTimeout(r,ms)); }
+  
+  // RENDER STRIP VERTIKAL DENGAN FRAME TEMATIK (setiap foto sudah punya frame masing-masing)
+  async function renderCompleteStrip() {
+    const imgsData = capturedImages.filter(img => img !== null);
+    if (imgsData.length === 0) return;
+    const style = FRAME_STYLES[currentFrameType];
+    const stripWidth = 480;
+    const photoHeight = 360;
+    const gap = 14;
+    const titleHeight = 68;
+    const footerHeight = 60;
+    const totalHeight = titleHeight + (imgsData.length * (photoHeight + gap)) + footerHeight;
+    stripCanvas.width = stripWidth;
+    stripCanvas.height = totalHeight;
+    const sCtx = stripCanvas.getContext('2d');
+    
+    // background dengan gradasi tema
+    const grad = sCtx.createLinearGradient(0,0,0,totalHeight);
+    grad.addColorStop(0, style.bgGradient.split(',')[0] || "#FFF3E0");
+    grad.addColorStop(1, "#FFE5C4");
+    sCtx.fillStyle = grad;
+    sCtx.fillRect(0,0,stripWidth,totalHeight);
+    
+    // title dekor
+    sCtx.font = `bold 30px "Fredoka One", cursive`;
+    sCtx.fillStyle = style.primaryColor;
+    sCtx.shadowBlur = 0;
+    sCtx.fillText("✨ PHOTO STRIP ✨", stripWidth/2-120, 46);
+    sCtx.font = `16px "Nunito"`;
+    sCtx.fillStyle = "#b45f2b";
+    sCtx.fillText(style.labelText, stripWidth/2-90, 78);
+    
+    let yPos = titleHeight;
+    for (let idx=0; idx<imgsData.length; idx++) {
+      const img = new Image();
+      img.src = imgsData[idx];
+      await new Promise(resolve => { img.onload = () => {
+        sCtx.save();
+        sCtx.shadowBlur = 6;
+        sCtx.shadowColor = "rgba(0,0,0,0.3)";
+        sCtx.drawImage(img, (stripWidth-420)/2, yPos, 420, photoHeight);
+        sCtx.restore();
+        resolve();
+      }; if(img.complete) resolve()});
+      yPos += photoHeight + gap;
+    }
+    // footer
+    sCtx.fillStyle = style.primaryColor + "CC";
+    sCtx.font = `bold 14px "Nunito"`;
+    sCtx.fillStyle = "#56381c";
+    const today = new Date().toLocaleDateString('id-ID');
+    sCtx.fillText(`🎞️ ${style.name} photobox • ${today}`, stripWidth/2-130, totalHeight-22);
+    sCtx.font = `20px "Segoe UI Emoji"`;
+    sCtx.fillText(`${style.topLeft} ${style.topRight}`, stripWidth/2-20, totalHeight-8);
+    
+    stripCanvas.style.display = 'block';
+  }
+  
+  // Download strip
+  function downloadStrip() {
+    if (!stripCanvas.width) return;
+    const link = document.createElement('a');
+    link.download = `photostrip_${FRAME_STYLES[currentFrameType].name}.png`;
+    link.href = stripCanvas.toDataURL('image/png');
+    link.click();
+  }
+  
+  // reset semua foto
+  function retakeAll() {
+    capturedImages = [null, null, null];
+    for (let i=0;i<3;i++) {
+      slotDivs[i].innerHTML = `<div class="slot-placeholder">📸 ${i+1}</div>`;
+      dots[i].classList.remove('filled');
+    }
+    downloadBtn.classList.add('hidden');
+    retakeBtn.classList.add('hidden');
+    stripCanvas.style.display = 'none';
+    camStatus.innerText = "Foto direset, siap untuk sesi baru! 💪";
+  }
+  
+  // Kamera handler
+  async function toggleCamera() {
+    if (cameraActive) {
+      if (currentStream) currentStream.getTracks().forEach(t => t.stop());
+      videoElem.srcObject = null;
+      cameraActive = false;
+      toggleCamBtn.innerHTML = "📷 BUKA KAMERA";
+      shootBtn.disabled = true;
+      camStatus.innerText = "Kamera ditutup, buka untuk mulai foto.";
+      ctxFrame.clearRect(0,0,frameCanvas.width,frameCanvas.height);
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+      currentStream = stream;
+      videoElem.srcObject = stream;
+      await videoElem.play();
+      cameraActive = true;
+      toggleCamBtn.innerHTML = "⏹️ TUTUP KAMERA";
+      shootBtn.disabled = false;
+      // setup canvas ukuran
+      videoElem.addEventListener('loadedmetadata', () => {
+        syncCanvasSize();
+        drawCameraFrameOverlay();
+      });
+      setTimeout(() => { if(cameraActive) syncCanvasSize(); }, 200);
+      camStatus.innerText = "✅ Kamera aktif! Pilih frame & tekan ambil foto";
+    } catch(e) {
+      camStatus.innerText = "⚠️ Gagal akses kamera, izinkan ya!";
+    }
+  }
+  
+  // Event resize untuk overlay
+  window.addEventListener('resize', () => { if(cameraActive) syncCanvasSize(); });
+  videoElem.addEventListener('play', () => { if(cameraActive) syncCanvasSize(); });
+  
+  // Frame selector manual
+  function initFrameSelection() {
+    document.querySelectorAll('.frame-option').forEach(opt => {
+      opt.addEventListener('click', (e) => {
+        const frameVal = opt.getAttribute('data-frame');
+        if (frameVal === 'zoo') setTheme('zoo');
+        else if (frameVal === 'masha') setTheme('masha');
+        else if (frameVal === 'io') setTheme('io');
+      });
+    });
+  }
+  
+  // Event listeners
+  toggleCamBtn.addEventListener('click', toggleCamera);
+  shootBtn.addEventListener('click', startShootSession);
+  downloadBtn.addEventListener('click', downloadStrip);
+  retakeBtn.addEventListener('click', retakeAll);
+  
+  // theme switch buttons
+  document.getElementById('btnThemeZoo').addEventListener('click', () => setTheme('zoo'));
+  document.getElementById('btnThemeMasha').addEventListener('click', () => setTheme('masha'));
+  document.getElementById('btnThemeIO').addEventListener('click', () => setTheme('io'));
+  initFrameSelection();
+  setTheme('zoo');  // default Zootopia frame
+  
+  // background frame canvas update ketika kamera berjalan
+  function animationLoopFrame() {
+    if (cameraActive && videoElem.videoWidth > 0) {
+      syncCanvasSize();
+      drawCameraFrameOverlay();
+    }
+    requestAnimationFrame(animationLoopFrame);
+  }
+  animationLoopFrame();
+</script>
+</body>
+</html>
